@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request, HTTPException, Form
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Dict, List, Optional, Any
 import uvicorn
 import os
@@ -58,8 +58,8 @@ class PredictionRequest(BaseModel):
     tax_rates: float = Field(..., ge=0, le=100, description="Tax rates (0-100)")
     transportation: float = Field(..., ge=0, le=100, description="Transportation (0-100)")
     
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "access_to_finance": 25.0,
                 "access_to_land": 10.0,
@@ -78,6 +78,7 @@ class PredictionRequest(BaseModel):
                 "transportation": 20.0
             }
         }
+    )
 
 
 class ObstacleItem(BaseModel):

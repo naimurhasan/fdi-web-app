@@ -11,6 +11,8 @@ A web-based Foreign Direct Investment (FDI) classification tool powered by deep 
 - **Visual Analytics**: Confidence scores, obstacle rankings, and risk assessment
 - **Cloud-Ready**: Designed for easy deployment to cloud platforms
 
+![screenshot](screenshot.png)
+
 ## 📊 Model Information
 
 - **Ensemble Models**: 3 neural network architectures (Ultra-Wide, Multi-Branch, Deep Residual)
@@ -310,6 +312,11 @@ For issues or questions, please open an issue in the repository.
 - Built with FastAPI and TensorFlow
 - Model trained on business environment data from 60 countries
 - Achieved 91.7% accuracy using ensemble deep learning
+
+## 👥 Contributors
+
+- **Md Naimur Hasan**
+- **Md Kamrul Hasan**
 
 ---
 
