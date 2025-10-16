@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDI Predictor - Foreign Direct Investment Classification</title>
+    
+    <!-- Select2 CSS for searchable dropdown -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .model-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .model-info-item {
+            text-align: center;
+        }
+
+        .model-info-item strong {
+            display: block;
+            font-size: 1.5em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="range"] {
+            padding: 0;
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .range-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-step {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 6px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .btn-step:hover {
+            background: #764ba2;
+            transform: scale(1.1);
+        }
+
+        .btn-step:active {
+            transform: scale(0.95);
+        }
+
+        input[type="range"] {
+            flex: 1;
+        }
+
+        .range-value {
+            min-width: 60px;
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .result-header {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .badge-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .confidence-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .recommendations {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations li {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .obstacles-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .obstacle-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .obstacle-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .obstacle-value {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #2196F3;
+            margin-bottom: 10px;
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Select2 customization */
+        .select2-container--default .select2-selection--single {
+            height: 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 45px;
+            padding-left: 12px;
+            color: #333;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 43px;
+        }
+
+        .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: #667eea;
+        }
+
+        .select2-dropdown {
+            border: 2px solid #667eea;
+            border-radius: 8px;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .risk-low { background: #d4edda; color: #155724; }
+        .risk-moderate { background: #fff3cd; color: #856404; }
+        .risk-high { background: #f8d7da; color: #721c24; }
+        .risk-very-high { background: #f5c6cb; color: #491217; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 FDI Predictor</h1>
+            <p>Predict Foreign Direct Investment Potential Using Business Obstacles Data</p>
+            <div class="model-info">
+                <div class="model-info-item">
+                    <strong>{{ model_accuracy }}%</strong>
+                    <span>Accuracy</span>
+                </div>
+                <div class="model-info-item">
+                    <strong>{{ num_models }}</strong>
+                    <span>Ensemble Models</span>
+                </div>
+                <div class="model-info-item">
+                    <strong>15</strong>
+                    <span>Business Indicators</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h3>📊 How to Use This Tool</h3>
+                <p><strong>Step 1:</strong> Select a country from the dropdown to load pre-filled data, or manually enter values.</p>
+                <p><strong>Step 2:</strong> Adjust the business obstacle indicators (0-100, where higher values indicate greater obstacles).</p>
+                <p><strong>Step 3:</strong> Click "Predict FDI Potential" to see the classification and recommendations.</p>
+                <p style="margin-top: 10px;"><strong>Note:</strong> High FDI means the country is attractive to foreign investors. Low FDI means investment may be discouraged.</p>
+            </div>
+
+            <form id="predictionForm">
+                <div class="section">
+                    <h2>🗺️ Country Selection</h2>
+                    <div class="form-group">
+                        <label for="country">Select a Country (Optional - loads pre-filled data)</label>
+                        <select id="country" name="country">
+                            <option value="">-- Select a country or enter custom values --</option>
+                            {% for country in countries %}
+                            <option value="{{ country }}">{{ country }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📋 Business Obstacle Indicators</h2>
+                    <p class="help-text">Rate each obstacle from 0 (no obstacle) to 100 (severe obstacle)</p>
+                    
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="access_to_finance">💰 Access to Finance</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('access_to_finance')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="access_to_finance" name="access_to_finance" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_access_to_finance">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('access_to_finance')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="access_to_land">🏞️ Access to Land</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('access_to_land')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="access_to_land" name="access_to_land" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_access_to_land">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('access_to_land')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="business_licenses">📄 Business Licenses & Permits</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('business_licenses')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="business_licenses" name="business_licenses" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_business_licenses">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('business_licenses')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="corruption">🚫 Corruption</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('corruption')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="corruption" name="corruption" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_corruption">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('corruption')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="courts">⚖️ Courts</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('courts')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="courts" name="courts" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_courts">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('courts')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="crime">🚨 Crime, Theft and Disorder</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('crime')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="crime" name="crime" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_crime">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('crime')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="customs">🛃 Customs & Trade Regulations</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('customs')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="customs" name="customs" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_customs">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('customs')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="electricity">⚡ Electricity</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('electricity')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="electricity" name="electricity" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_electricity">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('electricity')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="educated_workforce">🎓 Inadequately Educated Workforce</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('educated_workforce')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="educated_workforce" name="educated_workforce" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_educated_workforce">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('educated_workforce')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="labor_regulations">👷 Labor Regulations</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('labor_regulations')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="labor_regulations" name="labor_regulations" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_labor_regulations">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('labor_regulations')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="political_instability">🏛️ Political Instability</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('political_instability')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="political_instability" name="political_instability" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_political_instability">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('political_instability')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="informal_sector">📊 Practices of Informal Sector</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('informal_sector')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="informal_sector" name="informal_sector" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_informal_sector">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('informal_sector')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tax_administration">📝 Tax Administration</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('tax_administration')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="tax_administration" name="tax_administration" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_tax_administration">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('tax_administration')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tax_rates">💼 Tax Rates</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('tax_rates')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="tax_rates" name="tax_rates" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_tax_rates">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('tax_rates')">+</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="transportation">🚚 Transportation</label>
+                            <div class="range-container">
+                                <button type="button" class="btn-step" onclick="decrementValue('transportation')">−</button>
+                                <div class="range-wrapper">
+                                    <input type="range" id="transportation" name="transportation" min="0" max="100" value="0" step="0.5">
+                                    <span class="range-value" id="value_transportation">0.0</span>
+                                </div>
+                                <button type="button" class="btn-step" onclick="incrementValue('transportation')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">🔮 Predict FDI Potential</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 Reset Form</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px;">Analyzing business environment...</p>
+            </div>
+
+            <div class="results" id="results">
+                <div class="result-card">
+                    <div class="result-header">
+                        <span>🎯 Prediction Result:</span>
+                        <span class="badge" id="classification-badge"></span>
+                        <span class="risk-badge" id="risk-badge"></span>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidence-fill"></div>
+                    </div>
+                    <p style="color: #666; margin-top: 10px;">
+                        Probability of High FDI: <strong id="probability"></strong>
+                    </p>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-header">📊 Top Business Obstacles</div>
+                    <div class="obstacles-list" id="obstacles-list"></div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-header">💡 Recommendations</div>
+                    <ul class="recommendations" id="recommendations-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery (required for Select2) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <!-- App JavaScript -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

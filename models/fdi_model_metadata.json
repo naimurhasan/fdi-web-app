@@ -1,0 +1,17 @@
+{
+  "model_paths": [
+    "models/fdi_model_1_ultra_wide.keras",
+    "models/fdi_model_2_multi_branch.keras",
+    "models/fdi_model_3_deep_residual.keras"
+  ],
+  "scaler_path": "models/fdi_scaler.pkl",
+  "feature_names_path": "models/fdi_feature_names.json",
+  "accuracy": 91.7,
+  "num_features": 48,
+  "model_names": [
+    "Ultra-Wide",
+    "Multi-Branch",
+    "Deep-Residual"
+  ],
+  "created_date": "2025-10-11"
+}
